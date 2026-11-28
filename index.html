@@ -118,10 +118,11 @@
   .wk-price-q { display: flex; flex-direction: column; gap: 12px; }
   .wk-price-q p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-muted); }
   .wk-price-q strong { color: var(--ink); font-weight: 600; }
-  .wk-price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
-  .wk-price-btn { height: 46px; border: 1.5px solid var(--border); border-radius: 999px; background: #fff; color: var(--ink); font: 500 13px "Inter", sans-serif; cursor: pointer; }
-  .wk-price-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .wk-price-btn.selected { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .wk-price-input-row { display: flex; align-items: center; height: 50px; border: 1.5px solid var(--border); border-radius: 999px; padding: 0 20px; max-width: 220px; transition: border-color .12s; }
+  .wk-price-input-row:focus-within { border-color: var(--accent); }
+  .wk-price-prefix { font: 500 16px "Inter", sans-serif; color: var(--ink-faint); margin-right: 4px; }
+  .wk-price-input-row input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: 500 16px "Inter", sans-serif; color: var(--ink); -moz-appearance: textfield; }
+  .wk-price-input-row input::-webkit-outer-spin-button, .wk-price-input-row input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .wk-price-thanks { margin: 0; font-size: 13px; color: var(--accent); font-weight: 600; }
 
   /* generic section shell */
@@ -162,20 +163,10 @@
     .wk-life-item figcaption { font-size: 16px; padding: 22px 18px 18px; }
   }
 
-  /* specs */
-  .wk-specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
-  .wk-spec-card { background: #fff; padding: clamp(24px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; }
-  .wk-spec-icon { width: 34px; height: 34px; }
-  .wk-spec-icon svg { width: 100%; height: 100%; display: block; }
-  .wk-spec-card h3 { margin: 0; font-family: "Archivo", sans-serif; font-weight: 700; font-stretch: 108%; font-size: 17px; letter-spacing: -.01em; color: var(--ink); }
-  .wk-spec-card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-muted); }
-  @media (max-width: 680px) {
-    .wk-specs-grid { grid-template-columns: repeat(3, 1fr); }
-    .wk-spec-card { padding: 14px 8px; gap: 8px; align-items: center; text-align: center; }
-    .wk-spec-icon { width: 24px; height: 24px; }
-    .wk-spec-card h3 { font-size: 11.5px; letter-spacing: 0; line-height: 1.2; }
-    .wk-spec-card p { display: none; }
-  }
+  /* specs (compact) */
+  .wk-how-compact { padding-top: clamp(28px, 4vw, 40px); padding-bottom: clamp(28px, 4vw, 40px); }
+  .wk-how-list { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink-muted); max-width: 640px; }
+  .wk-how-list strong { color: var(--ink); font-weight: 600; }
 
   /* build */
   .wk-build-inner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
@@ -231,7 +222,6 @@
 <nav class="wk-nav">
   <a class="wk-nav-home" href="#">Home</a>
   <div class="wk-nav-links">
-    <a href="#how">How it works</a>
     <a href="#faq">FAQ</a>
     <a class="wk-nav-cta" href="#waitlistForm">Join the list</a>
   </div>
@@ -267,19 +257,17 @@
               <span>&rarr;</span>
             </button>
           </form>
-          <p class="wk-micro-accent" style="margin-top:12px;">You don't read email. Neither do we. Add your number and we'll WhatsApp you instead.</p>
+          <p class="wk-micro-accent" style="margin-top:12px;">Add your number and we'll WhatsApp you instead.</p>
           <p class="wk-error" id="formError" hidden>Something went wrong. Try again in a moment.</p>
         </div>
 
         <div class="wk-postsignup" id="postSignup" hidden>
           <p class="wk-postsignup-msg" id="successMsg"></p>
           <div class="wk-price-q">
-            <p>First question already here. <strong>What would feel fair to pay for wakey?</strong></p>
-            <div class="wk-price-grid" id="priceOptions">
-              <button type="button" class="wk-price-btn" data-range="under-79">Under &euro;79</button>
-              <button type="button" class="wk-price-btn" data-range="79-119">&euro;79-119</button>
-              <button type="button" class="wk-price-btn" data-range="119-149">&euro;119-149</button>
-              <button type="button" class="wk-price-btn" data-range="149-plus">&euro;149+</button>
+            <p>First question already here. <strong>How much would you pay for wakey?</strong></p>
+            <div class="wk-price-input-row">
+              <span class="wk-price-prefix">&euro;</span>
+              <input type="number" inputmode="decimal" min="0" step="1" id="priceInput" aria-label="How much would you pay for wakey, in euros">
             </div>
             <p class="wk-price-thanks" id="priceThanks" hidden>Noted. That's useful to know.</p>
           </div>
@@ -296,7 +284,7 @@
       <ul class="wk-recognition-list">
         <li><span class="wk-num">01</span><span>Alarm goes off <strong>on your phone.</strong></span></li>
         <li><span class="wk-num">02</span><span>You check <strong>"just one notification."</strong></span></li>
-        <li><span class="wk-num">03</span><span>Twenty minutes gone <strong>before your feet hit the floor.</strong></span></li>
+        <li><span class="wk-num">03</span><span>20 minutes gone <strong>before your feet hit the floor.</strong></span></li>
         <li><span class="wk-num">04</span><span>The run you planned <strong>happens tomorrow. Again.</strong></span></li>
       </ul>
       <p class="wk-recognition-tail">It's not a willpower problem. It's that your alarm clock and your biggest distraction are <strong>the same device, in the same hand, in the same second you wake up.</strong> wakey separates them.</p>
@@ -326,53 +314,9 @@
   </section>
 
   <section class="wk-how" id="how">
-    <div class="wk-section wk-container">
-      <div class="wk-section-head">
-        <p class="wk-eyebrow">What's actually inside</p>
-        <h2 class="wk-section-title wk-split">Built around one rule, not an app full of features.</h2>
-      </div>
-      <div class="wk-specs-grid">
-        <div class="wk-spec-card">
-          <div class="wk-spec-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="26" r="14"/><path d="M24 26v-8M24 26l6 4"/><path d="M15 12l-5 5M33 12l5 5"/></svg></div>
-          <h3>Alarms</h3>
-          <p>Set as many as you need. No phone required to change them.</p>
-        </div>
-        <div class="wk-spec-card">
-          <div class="wk-spec-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="9"/><path d="M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M36 12l-4 4M16 32l-4 4"/></svg></div>
-          <h3>Wake light</h3>
-          <p>A light strip that eases you up before the alarm sound does.</p>
-        </div>
-        <div class="wk-spec-card">
-          <div class="wk-spec-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20v8M16 15v18M23 10v28M30 15v18M37 20v8"/></svg></div>
-          <h3>Sound</h3>
-          <p>Pick the tone. Or skip it entirely and wake up on light alone.</p>
-        </div>
-        <div class="wk-spec-card">
-          <div class="wk-spec-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="7"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6"/></svg></div>
-          <h3>Brightness</h3>
-          <p>The display dims on its own, so it never lights up the room at 3am.</p>
-        </div>
-        <div class="wk-spec-card">
-          <div class="wk-spec-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="32" height="30" rx="2"/><path d="M8 19h32M16 6v8M32 6v8"/></svg></div>
-          <h3>Days &amp; schedule</h3>
-          <p>Weekdays only, weekends off, or whatever rhythm you actually keep.</p>
-        </div>
-        <div class="wk-spec-card">
-          <div class="wk-spec-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6a16 16 0 1 0 12 26 13 13 0 0 1-12-26z"/></svg></div>
-          <h3>Sleep timer</h3>
-          <p>Falls quiet on its own, so you're not setting a second alarm to turn things off.</p>
-        </div>
-        <div class="wk-spec-card">
-          <div class="wk-spec-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="24" rx="6" ry="15"/><path d="M14 30c3-6 3-12 0-18M34 30c-3-6-3-12 0-18"/></svg></div>
-          <h3>Meditation</h3>
-          <p>A few minutes of quiet before the day starts asking things of you.</p>
-        </div>
-        <div class="wk-spec-card">
-          <div class="wk-spec-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="15"/><path d="M24 9v4M24 35v4M39 24h-4M13 24H9"/></svg></div>
-          <h3>Settings</h3>
-          <p>All of it lives on the clock. Nothing to install, nothing to update.</p>
-        </div>
-      </div>
+    <div class="wk-how-compact wk-container">
+      <p class="wk-eyebrow">Still does everything your phone did</p>
+      <p class="wk-how-list"><strong>Alarms, wake light, sound, brightness, days &amp; schedule, sleep timer, meditation.</strong> All of it lives on the clock. Nothing to install, nothing to update.</p>
     </div>
   </section>
 
@@ -491,7 +435,7 @@
     reveal('.wk-recognition-tail');
     revealStagger('.wk-concept-grid', 'p');
     revealStagger('.wk-life-grid', '.wk-life-item', { y: 40 });
-    revealStagger('.wk-specs-grid', '.wk-spec-card');
+    reveal('.wk-how-list');
     reveal('.wk-build-statement', { y: 30 });
     reveal('.wk-build-copy p');
     reveal('.wk-figure', { y: 36, scale: .97 });
@@ -587,7 +531,7 @@
     var postSignup = document.getElementById('postSignup');
     var successMsg = document.getElementById('successMsg');
     var formError = document.getElementById('formError');
-    var priceOptions = document.getElementById('priceOptions');
+    var priceInput = document.getElementById('priceInput');
     var priceThanks = document.getElementById('priceThanks');
 
     form.addEventListener('submit', function (e) {
@@ -623,21 +567,26 @@
           preSignup.hidden = true;
           postSignup.hidden = false;
 
-          priceOptions.querySelectorAll('.wk-price-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              priceOptions.querySelectorAll('.wk-price-btn').forEach(function (b) { b.classList.remove('selected'); });
-              btn.classList.add('selected');
-              fetch(SUPABASE_URL + "/rest/v1/wakey_waitlist?id=eq." + newId, {
-                method: "PATCH",
-                headers: {
-                  "apikey": SUPABASE_ANON_KEY,
-                  "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-                  "Content-Type": "application/json",
-                  "Prefer": "return=minimal"
-                },
-                body: JSON.stringify({ price_range: btn.dataset.range })
-              }).then(function () { priceThanks.hidden = false; });
-            });
+          var priceSent = null;
+          var sendPrice = function () {
+            var n = parseFloat(priceInput.value);
+            if (isNaN(n) || n < 0 || n === priceSent) return;
+            priceSent = n;
+            priceThanks.hidden = true;
+            fetch(SUPABASE_URL + "/rest/v1/wakey_waitlist?id=eq." + newId, {
+              method: "PATCH",
+              headers: {
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+                "Content-Type": "application/json",
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify({ price_range: String(n) })
+            }).then(function () { priceThanks.hidden = false; });
+          };
+          priceInput.addEventListener('blur', sendPrice);
+          priceInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); priceInput.blur(); }
           });
         })
         .catch(function () {
